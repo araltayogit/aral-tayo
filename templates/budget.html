@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head">
+  <h1>Budget (PHP ₱)</h1>
+</div>
+
+<div class="tiles">
+  <div class="stat" style="background:var(--g-rate);"><b>{{ income|money }}</b><span>Income</span></div>
+  <div class="stat" style="background:var(--g-done)"><b>{{ spent|money }}</b><span>Spent</span></div>
+  <div class="stat" style="background:var(--g-topics)"><b>{{ balance|money }}</b><span>Balance</span></div>
+</div>
+
+<form class="card form" method="post" action="{{ url_for('budget_add') }}">
+  <div><label class="f" for="kind">Type</label>
+    <select id="kind" name="kind"><option value="out">Expense</option><option value="in">Income</option></select></div>
+  <div><label class="f" for="category">Category</label>
+    <select id="category" name="category">
+      {% for c in expense_cats + income_cats %}<option>{{ c }}</option>{% endfor %}
+    </select></div>
+  <div><label class="f" for="description">Description</label><input id="description" name="description" required placeholder="e.g. Mobile data load"></div>
+  <div><label class="f" for="amount">Amount</label><input id="amount" name="amount" type="number" min="0" step="0.01" required></div>
+  <div style="align-self:end"><button class="btn" style="width:100%">Add</button></div>
+</form>
+
+<div class="card">
+  <h2>Spending by category</h2>
+  {% if cats %}
+  <div class="pie-wrap">
+    <div class="pie" style="background:conic-gradient({{ pie }})" role="img" aria-label="Pie chart of spending by category">
+      <div class="pie-hole"><b>{{ spent|money }}</b><span>spent</span></div>
+    </div>
+    <ul class="legend">
+      {% for c in cats %}
+      <li><i style="background:{{ c.color }}"></i><span class="lg-name">{{ c.name }}</span><span class="lg-amt">{{ c.amount|money }}</span><span class="lg-pct">{{ c.pct }}%</span></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% else %}
+  <div class="empty">No expenses yet.</div>
+  {% endif %}
+</div>
+
+<div class="list">
+  {% for r in rows %}
+  <div class="item">
+    <div class="grow"><div class="t">{{ r.description }}</div><small>{{ r.category }} · {{ r.day }}</small></div>
+    <span class="{{ 'amt-in' if r.kind == 'in' else 'amt-out' }}">{{ '+' if r.kind == 'in' else '-' }}{{ r.amount|money }}</span>
+    <form method="post" action="{{ url_for('budget_delete', entry_id=r.id) }}"><button class="x" aria-label="Delete">×</button></form>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

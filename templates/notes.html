@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head"><h1>Notes</h1></div>
+
+<form class="card form" method="post" action="{{ url_for('notes_add') }}">
+  <div class="wide"><label class="f" for="title">Title</label><input id="title" name="title" required placeholder="Note title"></div>
+  <div class="wide"><label class="f" for="body">Note</label><textarea id="body" name="body" placeholder="Write your notes here"></textarea></div>
+  <div><button class="btn">Save note</button></div>
+</form>
+
+{% if notes %}
+<div class="notes">
+  {% for n in notes %}
+  <div class="note">
+    <div style="display:flex;justify-content:space-between;gap:8px">
+      <b>{{ n.title }}</b>
+      <form method="post" action="{{ url_for('notes_delete', note_id=n.id) }}"><button class="x" aria-label="Delete note">×</button></form>
+    </div>
+    <p>{{ n.body }}</p>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">No notes yet.</div>
+{% endif %}
+{% endblock %}

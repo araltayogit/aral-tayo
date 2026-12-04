@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head"><h1>Resources</h1></div>
+
+<form method="get" class="subnav">
+  <input name="q" value="{{ q }}" placeholder="Search resources" aria-label="Search resources" style="flex:1;min-width:180px">
+  <input type="hidden" name="cat" value="{{ cat }}">
+  <button class="btn">Search</button>
+</form>
+
+<div class="chips" style="margin-top:12px">
+  {% for c in categories %}
+  <a href="{{ url_for('resources', cat=c, q=q) }}"><button type="button" class="{{ 'on' if cat == c }}">{{ c }}</button></a>
+  {% endfor %}
+</div>
+
+<div class="res">
+  {% for r in items %}
+  <a href="{{ r[3] }}" target="_blank" rel="noopener"><small>{{ r[0] }}</small><b>{{ r[1] }}</b><small>{{ r[2] }}</small></a>
+  {% else %}
+  <div class="empty">No matches.</div>
+  {% endfor %}
+</div>
+<p class="note-s">Free learning sites and tools for Information Technology students, grouped by topic.</p>
+{% endblock %}

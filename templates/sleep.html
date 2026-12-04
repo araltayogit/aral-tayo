@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head"><h1>Sleep Calculator</h1></div>
+
+<div class="card">
+  <h2>I need to wake up at</h2>
+  <form method="get" class="subnav">
+    <input id="wake" name="wake" type="time" value="{{ wake }}" style="max-width:180px" aria-label="Wake-up time">
+    <button class="btn">Calculate</button>
+  </form>
+  <div class="sleep">
+    {% for b in bedtimes %}
+    <div class="{{ 'best' if b.good }}"><b>{{ b.time }}</b><small>{{ b.cycles }} cycles · {{ b.hours }} h sleep</small></div>
+    {% endfor %}
+  </div>
+  <p class="note-s">Go to bed at one of these times and you wake at the end of a 90 minute cycle. Allows 15 minutes to fall asleep. Green is 7.5 to 9 hours.</p>
+</div>
+
+<div class="card">
+  <h2>If I go to bed now, wake me at</h2>
+  <div class="sleep">
+    {% for w in wake_ups %}
+    <div class="{{ 'best' if w.good }}"><b>{{ w.time }}</b><small>{{ w.cycles }} cycles · {{ w.hours }} h sleep</small></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

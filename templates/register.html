@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} - Aral Tayo</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-body">
+<main class="auth">
+  <div class="auth-hero">
+    <i class="mark big">AT</i>
+    <h1>Aral Tayo</h1>
+    <p>Plan. Code. Review.</p>
+    <ul>
+      <li>Tasks, notes and a weekly class schedule</li>
+      <li>Flashcards sorted by subject</li>
+      <li>Pomodoro timer, streaks and a budget in pesos</li>
+    </ul>
+  </div>
+  <div class="auth-card">
+    <h2>Create your account</h2>
+    <p class="auth-sub">Each account gets its own private planner.</p>
+    {% if error %}<div class="auth-error" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" class="auth-form">
+      <div><label class="f" for="name">Name (optional)</label><input id="name" name="name" value="{{ name }}" maxlength="40" autocomplete="name"></div>
+      <div><label class="f" for="email">Email</label><input id="email" name="email" type="email" value="{{ email }}" required autocomplete="username"></div>
+      <div><label class="f" for="password">Password (at least 6 characters)</label><input id="password" name="password" type="password" required minlength="6" autocomplete="new-password"></div>
+      <div><label class="f" for="confirm">Confirm password</label><input id="confirm" name="confirm" type="password" required minlength="6" autocomplete="new-password"></div>
+      <button class="btn big full">Create account</button>
+    </form>
+    <p class="auth-alt">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+  </div>
+</main>
+</body>
+</html>

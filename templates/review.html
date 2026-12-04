@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+{% if folder is none %}
+<div class="head"><h1>Review</h1>
+  <div class="rv-stats"><span><b>{{ all_known }}</b> of {{ all_total }} cards known</span></div>
+</div>
+
+<div class="folders">
+  <a class="folder all" href="{{ url_for('review_folder', folder_id=0) }}">
+    <span class="fo-icon"><i></i></span>
+    <b>All subjects</b><small>{{ all_total }} cards</small>
+    <div class="meter"><i style="width:{{ (all_known / all_total * 100)|round|int if all_total else 0 }}%"></i></div>
+  </a>
+  {% for f in folders %}
+  <a class="folder" href="{{ url_for('review_folder', folder_id=f.id) }}">
+    <span class="fo-icon"><i></i></span>
+    <b>{{ f.name }}</b><small>{{ f.total }} card{{ '' if f.total == 1 else 's' }} · {{ f.known }} known</small>
+    <div class="meter"><i style="width:{{ f.pct }}%"></i></div>
+  </a>
+  {% endfor %}
+</div>
+
+<form class="card form" method="post" action="{{ url_for('folder_add') }}" style="max-width:520px;margin-top:8px">
+  <div class="wide"><h2 style="margin:0">New folder</h2></div>
+  <div class="wide"><label class="f" for="fname">Subject name</label><input id="fname" name="name" required maxlength="40" placeholder="IPT 102"></div>
+  <div><button class="btn">Create folder</button></div>
+</form>
+
+{% else %}
+<div class="head">
+  <div><a class="crumb" href="{{ url_for('review') }}">Review</a><h1>{{ folder.name }}</h1></div>
+  <div class="rv-stats"><span><b>{{ known }}</b> of {{ total }} cards known</span></div>
+</div>
+<div class="meter rv-meter"><i style="width:{{ pct }}%"></i></div>
+
+{% set here = url_for('review_folder', folder_id=folder.id) %}
+{% if card %}
+<div class="deck">
+  <div class="fcard{{ ' back' if show }}">
+    <div class="fc-top"><span class="fc-subject">{{ card.subject }}</span><span class="fc-level">Level {{ card.level }}</span></div>
+    <div class="fc-label">{{ 'Answer' if show else 'Question' }}</div>
+    <div class="fc-text">{{ card.answer if show else card.question }}</div>
+  </div>
+  <div class="fc-actions">
+    {% if show %}
+    <form method="post" action="{{ url_for('review_action', card_id=card.id, action='again') }}"><input type="hidden" name="next" value="{{ here }}"><button class="btn ghost big">Again</button></form>
+    <form method="post" action="{{ url_for('review_action', card_id=card.id, action='got') }}"><input type="hidden" name="next" value="{{ here }}"><button class="btn big">Got it</button></form>
+    {% else %}
+    <a class="btn big" href="{{ url_for('review_folder', folder_id=folder.id, show=1) }}">Show answer</a>
+    {% endif %}
+  </div>
+  <form class="fc-delete" method="post" action="{{ url_for('review_action', card_id=card.id, action='delete') }}"><input type="hidden" name="next" value="{{ here }}"><button class="linkbtn">Delete this card</button></form>
+</div>
+{% else %}
+<div class="empty">No flashcards in this folder yet. Add one below.</div>
+{% endif %}
+
+<details class="card addcard"{{ ' open' if not card }}>
+  <summary>Add a flashcard</summary>
+  <form class="form" method="post" action="{{ url_for('review_add') }}" style="margin:14px 0 0">
+    <input type="hidden" name="next" value="{{ here }}">
+    <div><label class="f" for="folder_id">Folder</label>
+      <select id="folder_id" name="folder_id">
+        {% for f in folders %}<option value="{{ f.id }}"{{ ' selected' if f.id == folder.id }}>{{ f.name }}</option>{% endfor %}
+      </select></div>
+    <div><label class="f" for="question">Question</label><input id="question" name="question" required placeholder="What does len() return?"></div>
+    <div><label class="f" for="answer">Answer</label><input id="answer" name="answer" required></div>
+    <div style="align-self:end"><button class="btn" style="width:100%">Add card</button></div>
+  </form>
+</details>
+
+{% if cards %}
+<details class="card addcard">
+  <summary>All cards in this folder ({{ cards|length }})</summary>
+  <div class="list" style="margin-top:14px">
+    {% for c in cards %}
+    <div class="item">
+      <div class="grow"><div class="t">{{ c.question }}</div>{% if folder.id == 0 %}<small>{{ c.subject }}</small>{% endif %}</div>
+      <span class="pill">Level {{ c.level }}</span>
+      <form method="post" action="{{ url_for('review_action', card_id=c.id, action='delete') }}"><input type="hidden" name="next" value="{{ here }}"><button class="x" aria-label="Delete card">×</button></form>
+    </div>
+    {% endfor %}
+  </div>
+</details>
+{% endif %}
+
+{% if folder.id != 0 %}
+<details class="addcard danger">
+  <summary>Delete this folder</summary>
+  <p class="note-s">This permanently deletes the folder and all {{ total }} of its cards.</p>
+  <form method="post" action="{{ url_for('folder_delete', folder_id=folder.id) }}"><button class="btn">Yes, delete the folder</button></form>
+</details>
+{% endif %}
+{% endif %}
+{% endblock %}

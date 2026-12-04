@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head"><h1>Topics</h1></div>
+
+<form class="card form" method="post" action="{{ url_for('topics_add') }}">
+  <div class="wide"><label class="f" for="title">Topic or task</label><input id="title" name="title" required autofocus placeholder="Create Python if else statements"></div>
+  <div><label class="f" for="subject">Subject</label><input id="subject" name="subject" placeholder="IPT 102"></div>
+  <div><label class="f" for="due">Due date</label><input id="due" name="due" type="date" value="{{ today }}"></div>
+  <div style="align-self:end"><button class="btn" style="width:100%">Add topic</button></div>
+</form>
+
+<div class="list">
+  {% for t in topics %}
+  <div class="item{{ ' done' if t.done }}">
+    <form method="post" action="{{ url_for('topics_toggle', topic_id=t.id) }}">
+      <button class="tick{{ ' on' if t.done }}" aria-label="{{ 'Mark not done' if t.done else 'Mark done' }}"></button>
+    </form>
+    <div class="grow"><div class="t">{{ t.title }}</div><small>Due {{ t.due }}</small></div>
+    {% if t.subject %}<span class="pill">{{ t.subject }}</span>{% endif %}
+    <form method="post" action="{{ url_for('topics_delete', topic_id=t.id) }}"><button class="x" aria-label="Delete">×</button></form>
+  </div>
+  {% else %}
+  <div class="empty">No topics yet. Add your first one above.</div>
+  {% endfor %}
+</div>
+{% endblock %}

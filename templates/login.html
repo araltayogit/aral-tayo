@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} - Aral Tayo</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-body">
+<main class="auth">
+  <div class="auth-hero">
+    <i class="mark big">AT</i>
+    <h1>Aral Tayo</h1>
+    <p>Plan. Code. Review.</p>
+    <ul>
+      <li>Tasks, notes and a weekly class schedule</li>
+      <li>Flashcards sorted by subject</li>
+      <li>Pomodoro timer, streaks and a budget in pesos</li>
+    </ul>
+  </div>
+  <div class="auth-card">
+    <h2>Welcome back</h2>
+    <p class="auth-sub">Sign in to open your study planner.</p>
+    {% if error %}<div class="auth-error" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" class="auth-form">
+      <input type="hidden" name="next" value="{{ next }}">
+      <div><label class="f" for="email">Email</label><input id="email" name="email" type="email" value="{{ email }}" required autofocus autocomplete="username" placeholder="you@mtc.edu.ph"></div>
+      <div><label class="f" for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password"></div>
+      <label class="check"><input type="checkbox" name="remember"> Keep me signed in for 30 days</label>
+      <button class="btn big full">Sign in</button>
+    </form>
+    <p class="auth-alt">No account yet? <a href="{{ url_for('register') }}">Create one</a></p>
+  </div>
+</main>
+</body>
+</html>

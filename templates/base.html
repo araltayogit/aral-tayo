@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"{% if theme in ('dark', 'light') %} data-theme="{{ theme }}"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} - Aral Tayo</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% if refresh_seconds %}<meta http-equiv="refresh" content="{{ refresh_seconds }}">{% endif %}
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><i class="mark">AT</i><div><b>Aral Tayo</b><span>Plan. Code. Review.</span></div></div>
+    <nav class="nav">
+      {% for key, label in NAV %}
+      <a href="{{ url_for(key) }}" class="{{ 'on' if active == key }}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <div class="who">
+      <div class="who-name"><b>{{ user.name }}</b><span>{{ user.email }}</span></div>
+      <form method="post" action="{{ url_for('logout') }}"><button class="who-out">Sign out</button></form>
+    </div>
+  </aside>
+  <main class="main">
+    <form class="theme-form" method="post" action="{{ url_for('theme_toggle') }}">
+      <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+      <button class="theme" title="Switch theme: Auto, Dark, Light">Theme: {{ 'Dark' if theme == 'dark' else 'Light' if theme == 'light' else 'Auto' }}</button>
+    </form>
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% for message in get_flashed_messages() %}<div class="toast" id="flash">{{ message }}</div>{% endfor %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

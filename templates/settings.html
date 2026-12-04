@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head"><h1>Settings</h1></div>
+
+<div class="set-grid">
+  <section class="card">
+    <h2>Profile</h2>
+    <form class="form" method="post" action="{{ url_for('settings_profile') }}">
+      <div class="wide"><label class="f" for="name">Display name</label><input id="name" name="name" value="{{ user.name }}" maxlength="40" required></div>
+      <div class="wide"><label class="f" for="mail">Email</label><input id="mail" value="{{ user.email }}" disabled></div>
+      <div class="wide"><button class="btn">Save name</button></div>
+    </form>
+  </section>
+
+  <form class="card" method="post" action="{{ url_for('settings_preferences') }}" id="prefs">
+    <h2>Preferences</h2>
+    <div class="form">
+      <div class="wide"><span class="label f">Theme</span>
+        <div class="seg">
+          {% for key, label in [('auto', 'Auto (follow system)'), ('light', 'Light'), ('dark', 'Dark')] %}
+          <label><input type="radio" name="theme" value="{{ key }}" {{ 'checked' if prefs.theme == key }}><span>{{ label }}</span></label>
+          {% endfor %}
+        </div></div>
+      <div><label class="f" for="focus">Focus (minutes)</label><input id="focus" name="focus" type="number" min="1" max="180" value="{{ prefs.focus }}"></div>
+      <div><label class="f" for="short">Short break (minutes)</label><input id="short" name="short" type="number" min="1" max="180" value="{{ prefs.short }}"></div>
+      <div><label class="f" for="long">Long break (minutes)</label><input id="long" name="long" type="number" min="1" max="180" value="{{ prefs.long }}"></div>
+      <div><label class="f" for="week_start">Week starts on</label>
+        <select id="week_start" name="week_start">
+          <option value="sun" {{ 'selected' if prefs.week_start == 'sun' }}>Sunday</option>
+          <option value="mon" {{ 'selected' if prefs.week_start == 'mon' }}>Monday</option>
+        </select></div>
+      <div class="wide"><label class="f" for="time_format">Time format</label>
+        <select id="time_format" name="time_format">
+          <option value="12" {{ 'selected' if prefs.time_format == '12' }}>12-hour (2:30 PM)</option>
+          <option value="24" {{ 'selected' if prefs.time_format == '24' }}>24-hour (14:30)</option>
+        </select></div>
+      <div class="wide"><button class="btn">Save preferences</button></div>
+    </div>
+    <p class="note-s">The timer lengths change the Pomodoro timer on the dashboard. The logged time for a finished focus session equals your focus length.</p>
+  </form>
+
+  <section class="card">
+    <h2>Change password</h2>
+    <form class="form" method="post" action="{{ url_for('settings_password') }}">
+      <div class="wide"><label class="f" for="current">Current password</label><input id="current" name="current" type="password" required autocomplete="current-password"></div>
+      <div><label class="f" for="new">New password</label><input id="new" name="new" type="password" required minlength="6" autocomplete="new-password"></div>
+      <div><label class="f" for="confirm">Confirm new password</label><input id="confirm" name="confirm" type="password" required minlength="6" autocomplete="new-password"></div>
+      <div class="wide"><button class="btn">Change password</button></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Your data</h2>
+    <p class="note-s" style="margin-top:0">Your topics, notes, flashcards, schedule and budget are kept in a database file on this computer.</p>
+    <details class="danger left">
+      <summary>Reset study hours and sessions</summary>
+      <p class="note-s">This sets the dashboard hours, the session count and the analytics chart back to zero. Your day streak, topics, notes and flashcards stay.</p>
+      <form method="post" action="{{ url_for('settings_reset_stats') }}"><button class="btn ghost">Yes, reset my study stats</button></form>
+    </details>
+    <form method="post" action="{{ url_for('logout') }}" style="margin-top:16px"><button class="btn ghost">Sign out</button></form>
+  </section>
+</div>
+{% endblock %}

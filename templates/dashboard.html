@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head"><h1>Dashboard</h1><a class="btn" href="{{ url_for('topics') }}">Add Task</a></div>
+
+<div class="quote">"{{ quote[0] }}" - {{ quote[1] }}</div>
+
+<div class="stats">
+  <div class="stat" style="background:var(--g-topics)"><b>{{ total }}</b><span>Total Topics</span></div>
+  <div class="stat" style="background:var(--g-done)"><b>{{ done }}</b><span>Completed</span></div>
+  <div class="stat" style="background:var(--g-hours)"><b>{{ '%.1f'|format(hours) }}</b><span>Study Hours</span></div>
+  <div class="stat" style="background:var(--g-rate)"><b>{{ rate }}%</b><span>Completion Rate</span></div>
+</div>
+
+<div class="streak {{ 'hot' if streak >= 3 else 'cold' }}">
+  <svg class="flame" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 1c1 5-4 8-6 13-2.4 5.800 1 14 6 16 5-2 8.400-8.200 6-14-.8-2-2-3-3-5-.4 2-1.400 3-2.400 3.600C13.400 9.600 13.600 5 12 1z"/><path class="core" d="M12 17c.6 3-2.400 4.600-2.400 8 0 2.400 1.800 4 2.400 4 .6 0 2.400-1.600 2.400-4 0-3.400-2.400-5-2.400-8z"/></svg>
+  <div><b>{{ streak }}</b><span>Day Streak</span><small>Sign in every day to keep it going</small></div>
+</div>
+
+<div class="card" id="schedule">
+  <h2>Weekly Calendar</h2>
+  <div class="week">
+    {% for d in week %}
+    <div class="day{{ ' today' if d.today }}">
+      <small>{{ d.name }}</small><strong>{{ d.num }}</strong>
+      {% for c in d.classes %}
+      <div class="cls">
+        <form method="post" action="{{ url_for('schedule_delete', class_id=c.id) }}"><button class="x" aria-label="Remove {{ c.subject }}" title="Remove from every week">×</button></form>
+        <b>{{ c.subject }}</b><span>{{ c.time }}</span>{% if c.room %}<span>{{ c.room }}</span>{% endif %}
+      </div>
+      {% endfor %}
+      {% for t in d.topics %}<span class="chip{{ ' done' if t.done }}" title="{{ t.title }}">{{ t.title }}</span>{% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <details class="sched-add"{{ ' open' if not week|selectattr('classes')|list }}>
+    <summary>Add class to schedule</summary>
+    <form class="form" method="post" action="{{ url_for('schedule_add') }}" style="margin:14px 0 0">
+      <div><label class="f" for="s-subject">Subject</label><input id="s-subject" name="subject" required list="subjects" placeholder="IPT 102" maxlength="40"></div>
+      <datalist id="subjects">{% for s in known_subjects %}<option value="{{ s }}">{% endfor %}</datalist>
+      <div><label class="f" for="s-start">Start time</label><input id="s-start" name="start" type="time" required value="09:00"></div>
+      <div><label class="f" for="s-end">End time</label><input id="s-end" name="end" type="time" required value="10:30"></div>
+      <div><label class="f" for="s-room">Room (optional)</label><input id="s-room" name="room" maxlength="20" placeholder="Lab 2"></div>
+      <div class="wide"><span class="label f">Days</span>
+        <div class="daypick">
+          {% for n in day_names %}<label><input type="checkbox" name="days" value="{{ loop.index0 }}"><span>{{ n[:3] }}</span></label>{% endfor %}
+        </div></div>
+      <div class="wide"><button class="btn">Add to schedule</button></div>
+    </form>
+    <p class="note-s" style="margin:8px 0 0">Classes repeat every week. Use the x on a class to remove it.</p>
+  </details>
+</div>
+
+<div class="card" id="pomo-card">
+  <h2>Pomodoro Timer</h2>
+  <div class="pomo" id="pomo" data-state="idle" data-user="{{ user.email }}" data-focus="{{ focus_min * 60 }}" data-short="{{ short_min * 60 }}" data-long="{{ long_min * 60 }}">
+    <input type="checkbox" id="fs">
+    <label for="fs" class="fs-btn fs-open" role="button" title="Fill the whole screen with the timer">Full screen</label>
+    <label for="fs" class="fs-btn fs-close" role="button">Exit full screen</label>
+    <button type="button" class="fs-btn pip-btn" title="Keep the timer in a small window on top of other apps">Pop out</button>
+    <div class="modes">
+      <button type="button" data-mode="focus" class="on" aria-pressed="true">Focus Session <small>{{ focus_min }} min</small></button>
+      <button type="button" data-mode="short" aria-pressed="false">Short Break <small>{{ short_min }} min</small></button>
+      <button type="button" data-mode="long" aria-pressed="false">Long Break <small>{{ long_min }} min</small></button>
+    </div>
+    <div class="time" role="timer" aria-label="Timer" aria-live="off">{{ '%02d:%02d'|format(focus_min, 0) }}</div>
+    <div class="ctl">
+      <button type="button" class="b b-start">Start</button>
+      <button type="button" class="b b-pause" hidden>Pause</button>
+      <button type="button" class="b b-reset">Reset</button>
+    </div>
+    <form class="logform" method="post" action="{{ url_for('study_log') }}" hidden>
+      <button class="b">Focus session complete: log {{ focus_min }} minutes</button>
+    </form>
+    <noscript><p>The timer needs JavaScript turned on.</p></noscript>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='timer.js') }}" defer></script>{% endblock %}

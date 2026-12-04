@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head"><h1>Analytics</h1></div>
+
+<div class="stats">
+  <div class="stat" style="background:var(--g-hours)"><b>{{ '%.1f'|format(week_hours) }}</b><span>Hours, last 7 days</span></div>
+  <div class="stat" style="background:var(--g-topics)"><b>{{ sessions }}</b><span>Focus sessions</span></div>
+  <div class="stat" style="background:var(--g-streak)"><b>{{ streak }}</b><span>Day streak</span></div>
+  <div class="stat" style="background:var(--g-rate);"><b>{{ avg_minutes }}</b><span>Avg minutes per day</span></div>
+</div>
+
+<div class="card">
+  <h2>Study minutes per day</h2>
+  <div class="bars">
+    {% for d in days %}
+    <div class="bar"><b>{{ d.minutes }}</b><i class="{{ 'today' if d.today }}" style="height:{{ d.height }}px"></i><span>{{ d.label }}</span></div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Progress by subject</h2>
+  {% for s in subjects %}
+  <div style="display:flex;justify-content:space-between"><b>{{ s.subject }}</b><small>{{ s.done }} of {{ s.total }} done</small></div>
+  <div class="meter"><i style="width:{{ (s.done / s.total * 100)|round|int }}%"></i></div>
+  {% else %}
+  <div class="empty">Add topics to see progress.</div>
+  {% endfor %}
+</div>
+{% endblock %}
